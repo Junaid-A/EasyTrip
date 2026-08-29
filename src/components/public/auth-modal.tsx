@@ -6,31 +6,14 @@ import { useAuthModalStore } from "@/store/useAuthModalStore";
 import { signInWithEmail, signUpWithEmail } from "@/lib/auth/auth-client";
 import { useAuth } from "@/components/providers/auth-provider";
 import { createClient } from "@/lib/supabase/client";
-
-type AuthRole = "admin" | "agent" | "customer" | null;
-
-function getRoleFromUser(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-} | null): AuthRole {
-  if (!user) return null;
-
-  const appRole = user.app_metadata?.role;
-  const userRole = user.user_metadata?.role;
-
-  if (appRole === "admin" || appRole === "agent" || appRole === "customer") {
-    return appRole;
-  }
-
-  if (userRole === "admin" || userRole === "agent" || userRole === "customer") {
-    return userRole;
-  }
-
-  return null;
-}
+import {
+  getAuthorizationRole,
+  isPrivilegedRole,
+  type AuthRole,
+} from "@/lib/auth/authorization";
 
 function isBlockedFromCustomerPortal(role: AuthRole) {
-  return role === "customer";
+  return isPrivilegedRole(role);
 }
 
 export function AuthModal() {
@@ -126,7 +109,7 @@ export function AuthModal() {
           data: { user },
         } = await supabase.auth.getUser();
 
-        const role = getRoleFromUser(user);
+        const role = user ? getAuthorizationRole(user) : "customer";
 
         if (isBlockedFromCustomerPortal(role)) {
           await supabase.auth.signOut();
@@ -166,7 +149,7 @@ export function AuthModal() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      const role = getRoleFromUser(user);
+      const role = user ? getAuthorizationRole(user) : "customer";
 
       if (isBlockedFromCustomerPortal(role)) {
         await supabase.auth.signOut();

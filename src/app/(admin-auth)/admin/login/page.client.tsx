@@ -3,28 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-
-type AllowedRole = "admin" | "agent" | "customer" | null;
-
-function getRoleFromUser(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-} | null): AllowedRole {
-  if (!user) return null;
-
-  const appRole = user.app_metadata?.role;
-  const userRole = user.user_metadata?.role;
-
-  if (appRole === "admin" || appRole === "agent" || appRole === "customer") {
-    return appRole;
-  }
-
-  if (userRole === "admin" || userRole === "agent" || userRole === "customer") {
-    return userRole;
-  }
-
-  return null;
-}
+import { getAuthorizationRole } from "@/lib/auth/authorization";
 
 type AdminLoginClientProps = {
   nextPath: string;
@@ -69,7 +48,7 @@ export default function AdminLoginClient({
         return;
       }
 
-      const role = getRoleFromUser(user);
+      const role = getAuthorizationRole(user);
 
       if (role !== "admin") {
         await supabase.auth.signOut();

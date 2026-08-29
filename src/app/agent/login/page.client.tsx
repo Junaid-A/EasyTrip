@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthorizationRole } from "@/lib/auth/authorization";
 
 type AgentLoginClientProps = {
   resetSuccess: boolean;
@@ -48,7 +49,7 @@ export default function AgentLoginClient({
         return;
       }
 
-      const role = user.app_metadata?.role || user.user_metadata?.role;
+      const role = getAuthorizationRole(user);
 
       if (role !== "agent") {
         await supabase.auth.signOut();

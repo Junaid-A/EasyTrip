@@ -80,8 +80,6 @@ export async function POST(request: NextRequest) {
             ...(existingAuthUser.user_metadata ?? {}),
             full_name: application.contact_person,
             company_name: application.company_name,
-            must_change_password: true,
-            approved: true,
           },
           email_confirm: true,
         });
@@ -108,8 +106,6 @@ export async function POST(request: NextRequest) {
           user_metadata: {
             full_name: application.contact_person,
             company_name: application.company_name,
-            must_change_password: true,
-            approved: true,
           },
         });
 
