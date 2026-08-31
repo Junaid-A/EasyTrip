@@ -1,54 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  getAuthorizationRole,
+  isApprovedAgent,
+  mustChangePassword,
+  type AuthRole,
+} from "@/lib/auth/authorization";
 
-type AppRole = "admin" | "agent" | "customer" | null;
-
-function getRole(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-}): AppRole {
-  const appRole = user.app_metadata?.role;
-  const userRole = user.user_metadata?.role;
-
-  if (appRole === "admin" || appRole === "agent" || appRole === "customer") {
-    return appRole;
-  }
-
-  if (userRole === "admin" || userRole === "agent" || userRole === "customer") {
-    return userRole;
-  }
-
-  return null;
-}
-
-function isApprovedAgent(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-}) {
-  const appApproved = user.app_metadata?.approved;
-  const userApproved = user.user_metadata?.approved;
-  const appAgentApproved = user.app_metadata?.agent_approved;
-  const userAgentApproved = user.user_metadata?.agent_approved;
-
-  return (
-    appApproved === true ||
-    userApproved === true ||
-    appAgentApproved === true ||
-    userAgentApproved === true
-  );
-}
-
-function mustChangePassword(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-}) {
-  const appFlag = user.app_metadata?.must_change_password;
-  const userFlag = user.user_metadata?.must_change_password;
-
-  return appFlag === true || userFlag === true;
-}
-
-function getDashboardPathByRole(role: AppRole) {
+function getDashboardPathByRole(role: AuthRole | null) {
   switch (role) {
     case "admin":
       return "/admin/dashboard";
@@ -57,12 +16,12 @@ function getDashboardPathByRole(role: AppRole) {
     case "customer":
       return "/customer/dashboard";
     default:
-      return "/login";
+      return "/";
   }
 }
 
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({
+  const response = NextResponse.next({
     request,
   });
 
@@ -101,7 +60,7 @@ export async function updateSession(request: NextRequest) {
     pathname === "/agent/onboarding" ||
     pathname === "/agent/reset-password";
 
-  const role = user ? getRole(user) : null;
+  const role = user ? getAuthorizationRole(user) : null;
   const approvedAgent = user ? isApprovedAgent(user) : false;
   const passwordResetRequired = user ? mustChangePassword(user) : false;
 
@@ -154,20 +113,20 @@ export async function updateSession(request: NextRequest) {
 
   // CUSTOMER ROUTE PROTECTION
   if (isCustomerRoute) {
-  if (!user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.searchParams.set("auth", "login");
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
-  }
+    if (!user) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.searchParams.set("auth", "login");
+      url.searchParams.set("next", pathname);
+      return NextResponse.redirect(url);
+    }
 
-  if (role === "admin" || role === "agent") {
-    const url = request.nextUrl.clone();
-    url.pathname = getDashboardPathByRole(role);
-    return NextResponse.redirect(url);
+    if (role === "admin" || role === "agent") {
+      const url = request.nextUrl.clone();
+      url.pathname = getDashboardPathByRole(role);
+      return NextResponse.redirect(url);
+    }
   }
-}
 
   // If admin is already logged in, don't show login page again
   if (isAdminPublicRoute && user && role === "admin") {

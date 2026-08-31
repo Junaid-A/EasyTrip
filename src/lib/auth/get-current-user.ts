@@ -1,11 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  getAuthorizationRole,
+  type AuthRole,
+} from "@/lib/auth/authorization";
 
 export type CurrentAuthUser = {
   id: string;
   email: string | null;
 };
 
-export type CurrentUserRole = "customer" | "agent" | "admin";
+export type CurrentUserRole = AuthRole;
 
 export type CurrentAuthProfile = {
   id: string;
@@ -17,24 +21,6 @@ export type CurrentAuthProfile = {
   created_at: string;
   updated_at: string;
 };
-
-function getRoleFromUser(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-}): CurrentUserRole | null {
-  const appRole = user.app_metadata?.role;
-  const userRole = user.user_metadata?.role;
-
-  if (appRole === "admin" || appRole === "agent" || appRole === "customer") {
-    return appRole;
-  }
-
-  if (userRole === "admin" || userRole === "agent" || userRole === "customer") {
-    return userRole;
-  }
-
-  return null;
-}
 
 export async function getCurrentUser() {
   const supabase = await createClient();
@@ -52,7 +38,7 @@ export async function getCurrentUser() {
     };
   }
 
-  const metadataRole = getRoleFromUser(user);
+  const role = getAuthorizationRole(user);
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -60,19 +46,12 @@ export async function getCurrentUser() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const profileRole =
-    profile?.role === "admin" || profile?.role === "agent" || profile?.role === "customer"
-      ? profile.role
-      : null;
-
-  const resolvedRole = metadataRole ?? profileRole ?? null;
-
   return {
     user: {
       id: user.id,
       email: user.email ?? null,
     } satisfies CurrentAuthUser,
     profile: (profile ?? null) as CurrentAuthProfile | null,
-    role: resolvedRole,
+    role,
   };
 }

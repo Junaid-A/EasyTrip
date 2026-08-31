@@ -1,20 +1,13 @@
 import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
-import { WhyChooseUsGrid } from "@/components/public/why-choose-us-grid";
-import { DestinationHighlightCard } from "@/components/public/destination-highlight-card";
-import { PackagePreviewCard } from "@/components/public/package-preview-card";
 import { TestimonialCard } from "@/components/public/testimonial-card";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { PageHero } from "@/components/shared/page-hero";
-import { destinations } from "@/data/destinations";
-import { packages } from "@/data/packages";
 import { testimonials } from "@/data/testimonials";
-import { PartnersMarquee } from "@/components/public/partners-marquee";
 import { FaqSection } from "@/components/public/faq-section";
+import { HomepageHero } from "@/components/public/homepage-hero";
+import { HomepageDiscovery } from "@/components/public/homepage-discovery";
 
 export default function HomePage() {
-  const featuredDestinations = destinations.slice(0, 4);
-  const featuredPackages = packages.slice(0, 3);
   const featuredTestimonials = testimonials.slice(0, 3);
 
   return (
@@ -23,91 +16,9 @@ export default function HomePage() {
 
       <main className="pb-28 sm:pb-32 lg:pb-44">
         <section className="px-3 pt-3 sm:px-5 sm:pt-5">
-          <PageHero
-            eyebrow="Smart holiday planning"
-            title="Explore curated journeys built for smarter travel decisions."
-            description="Discover curated packages, compare destinations, personalize your trip, and move from first search to final confirmation in a cleaner, more premium booking flow."
-          />
-          <PartnersMarquee />
+          <HomepageHero />
         </section>
-
-        <section className="py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
- <SectionHeading
-  eyebrow="Why EasyTrip365"
-  title="A simpler, smarter way to plan vacations."
-  description="Choose ready packages, smarter AI suggestions, or a fully custom trip path."
-  align="center"
-/>
-
-            <div className="mt-10">
-              <WhyChooseUsGrid />
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <SectionHeading
-              eyebrow="Featured Destinations"
-              title="Explore destinations that match your travel style."
-              description="Browse standout locations, compare trip ideas, and start with options that already feel curated instead of overwhelming."
-            align="center"
-            />
-
-            <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              {featuredDestinations.map((item) => (
-                <DestinationHighlightCard
-                  key={item.id}
-                  title={item.title}
-                  country={item.country}
-                  image={item.image}
-                  tag={item.tag}
-                  priceFrom={item.priceFrom}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-16 sm:py-20 lg:py-24">
-  <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div className="relative">
-      <div className="mx-auto max-w-3xl text-center">
-        <SectionHeading
-          eyebrow="Curated Packages"
-          title="Packages that are easy to compare and easier to trust."
-          description="See the essentials at a glance, understand what is included, and move into customization without confusion."
-          align="center"
-        />
-      </div>
-
-      <div className="mt-6 flex justify-center md:mt-0 md:block">
-        <a
-          href="/results"
-          className="inline-flex rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2"
-        >
-          View All Packages
-        </a>
-      </div>
-    </div>
-
-    <div className="mt-10 grid gap-6 lg:grid-cols-3">
-      {featuredPackages.map((item) => (
-        <PackagePreviewCard
-          key={item.id}
-          title={item.title}
-          duration={item.duration}
-          price={item.price}
-          image={item.image}
-          badge={item.badge}
-          highlights={item.highlights}
-        />
-      ))}
-    </div>
-  </div>
-</section>
+        <HomepageDiscovery />
 
         <section className="py-16 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

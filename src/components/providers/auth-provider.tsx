@@ -3,8 +3,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getMyProfile, type UserProfile } from "@/lib/auth/profile-client";
-
-type AuthRole = "admin" | "agent" | "customer" | null;
+import {
+  getAuthorizationRole,
+  type AuthRole,
+} from "@/lib/auth/authorization";
 
 type AuthUser = {
   id: string;
@@ -22,26 +24,6 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-function getRoleFromUser(user: {
-  app_metadata?: Record<string, unknown>;
-  user_metadata?: Record<string, unknown>;
-} | null): AuthRole {
-  if (!user) return null;
-
-  const appRole = user.app_metadata?.role;
-  const userRole = user.user_metadata?.role;
-
-  if (appRole === "admin" || appRole === "agent" || appRole === "customer") {
-    return appRole;
-  }
-
-  if (userRole === "admin" || userRole === "agent" || userRole === "customer") {
-    return userRole;
-  }
-
-  return null;
-}
 
 function isCustomerRole(role: AuthRole) {
   return role === "customer";
@@ -65,7 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const role = getRoleFromUser(data.user);
+      const role = getAuthorizationRole(data.user);
 
       setUser({
         id: data.user.id,

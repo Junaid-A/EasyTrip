@@ -26,11 +26,6 @@ export async function POST() {
         approved: true,
         must_change_password: false,
       },
-      user_metadata: {
-        ...(user.user_metadata ?? {}),
-        approved: true,
-        must_change_password: false,
-      },
     });
 
     if (metaError) {
