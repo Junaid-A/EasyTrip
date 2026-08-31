@@ -5,12 +5,12 @@ import { DestinationHighlightCard } from "@/components/public/destination-highli
 import { PackagePreviewCard } from "@/components/public/package-preview-card";
 import { TestimonialCard } from "@/components/public/testimonial-card";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { PageHero } from "@/components/shared/page-hero";
 import { destinations } from "@/data/destinations";
 import { packages } from "@/data/packages";
 import { testimonials } from "@/data/testimonials";
 import { PartnersMarquee } from "@/components/public/partners-marquee";
 import { FaqSection } from "@/components/public/faq-section";
+import { HomepageHero } from "@/components/public/homepage-hero";
 
 export default function HomePage() {
   const featuredDestinations = destinations.slice(0, 4);
@@ -23,11 +23,7 @@ export default function HomePage() {
 
       <main className="pb-28 sm:pb-32 lg:pb-44">
         <section className="px-3 pt-3 sm:px-5 sm:pt-5">
-          <PageHero
-            eyebrow="Smart holiday planning"
-            title="Explore curated journeys built for smarter travel decisions."
-            description="Discover curated packages, compare destinations, personalize your trip, and move from first search to final confirmation in a cleaner, more premium booking flow."
-          />
+          <HomepageHero />
           <PartnersMarquee />
         </section>
 
